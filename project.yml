@@ -1,0 +1,74 @@
+name: BikeNav
+options:
+  bundleIdPrefix: com.tariz
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+targets:
+  BikeNav:
+    type: application
+    platform: iOS
+    sources: [BikeNav]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tariz.bikenav
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: BikeNav/Info.plist
+      properties:
+        CFBundleDisplayName: BikeNav
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocalNetworkUsageDescription: BikeNav sends the map picture to your bike screen on the local network.
+        NSBonjourServices: ["_bikenav._tcp"]
+    dependencies:
+      - target: BikeNavUpload
+        embed: true
+      - target: BikeNavSetup
+        embed: true
+      - sdk: ReplayKit.framework
+  BikeNavUpload:
+    type: app-extension
+    platform: iOS
+    sources: [BikeNavUpload]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tariz.bikenav.upload
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: BikeNavUpload/Info.plist
+      properties:
+        CFBundleDisplayName: BikeNav
+        NSLocalNetworkUsageDescription: BikeNav sends the map picture to your bike screen on the local network.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+    dependencies:
+      - sdk: ReplayKit.framework
+  BikeNavSetup:
+    type: app-extension
+    platform: iOS
+    sources: [BikeNavSetup]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tariz.bikenav.setup
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: BikeNavSetup/Info.plist
+      properties:
+        CFBundleDisplayName: BikeNav
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-setupui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).BroadcastSetupViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsReplayKitStreaming: true
+    dependencies:
+      - sdk: ReplayKit.framework
